@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  theharvester:
+    image: laramies/theharvester:latest
+    container_name: osint-harvester
+    volumes:
+      - ../output:/output
+    command: ["-d", "example.com", "-b", "all", "-f", "/output/harvester.json"]
+    profiles: ["recon"]
+
+  subfinder:
+    image: projectdiscovery/subfinder:latest
+    container_name: osint-subfinder
+    volumes:
+      - ../output:/output
+      - ./subfinder-config.yaml:/root/.config/subfinder/config.yaml
+    command: ["-d", "example.com", "-o", "/output/subdomains.txt"]
+    profiles: ["recon"]
+
+  amass:
+    image: caffix/amass:latest
+    container_name: osint-amass
+    volumes:
+      - ../output:/output
+      - ./amass-config.ini:/root/.config/amass/config.ini
+    command: ["enum", "-d", "example.com", "-o", "/output/amass.txt"]
+    profiles: ["recon"]
+
+  nuclei:
+    image: projectdiscovery/nuclei:latest
+    container_name: osint-nuclei
+    volumes:
+      - ../output:/output
+      - ./nuclei-templates:/root/nuclei-templates
+    command: ["-u", "http://example.com", "-o", "/output/nuclei.json", "-jsonl"]
+    profiles: ["scan"]
+
+  metasploit:
+    image: metasploitframework/metasploit-framework:latest
+    container_name: osint-metasploit
+    volumes:
+      - ../output:/output
+      - msf-data:/msf4
+    stdin_open: true
+    tty: true
+    profiles: ["exploit"]
+
+  sqlmap:
+    image: paoloo/sqlmap:latest
+    container_name: osint-sqlmap
+    volumes:
+      - ../output:/output
+    profiles: ["exploit"]
+
+volumes:
+  msf-data:

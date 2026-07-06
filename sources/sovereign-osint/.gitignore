@@ -1,0 +1,6 @@
+output/
+*.csv
+*.json
+*.txt
+!wordlists/*.txt
+.env
